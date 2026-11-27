@@ -48,6 +48,8 @@ jobs:
       - name: Install review browser
         run: npx playwright install --with-deps chromium
 
+      # Run the browser checks without uploading the rendered draft or screenshots
+      # as artifacts from this public repository.
       - name: Run browser, accessibility, and responsive checks
         run: npm test
 
@@ -55,16 +57,4 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$REVIEW_SHA"
           test -z "$(git status --short --untracked-files=no)"
-
-      - name: Record exact reviewed commit
-        run: printf 'commit=%s\n' "$(git rev-parse HEAD)" > dist/reviewed-commit.txt
-
-      - name: Upload exact-head site and screenshots
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: readme-nit-ai-${{ env.REVIEW_SHA }}
-          path: |
-            dist/
-            test-results/
-          if-no-files-found: error
-          retention-days: 14
+          printf 'Verified commit: %s\n' "$REVIEW_SHA"
