@@ -1,10 +1,12 @@
 # readme.nit.ai
 
-An approval-gated draft for a future public working README for Nitai Perez. The current page preserves the approved visual direction from PR #3 while developing the breadth of two owner-supplied working documents into a personal-first narrative. Those documents are source material, not page copy; the draft keeps their ideas while reorganising them for the page.
+This repository contains a draft working README for Nitai Perez. [Issue #1](https://github.com/selfish/readme.nitai/issues/1) describes a group-leader page; [draft PR #3](https://github.com/selfish/readme.nitai/pull/3) contains a personal-first candidate under review.
 
 ## Status
 
-The first page is an approval-gated draft tracked in [issue #1](https://github.com/selfish/readme.nitai/issues/1). It now includes first-person work beliefs and a small amount of personal context for local review. Copy, visible design, personal disclosure, domain configuration, and publication all require explicit owner approval; passing checks and the `noindex` directive are not publication or privacy controls. Do not deploy or push this revision to a public preview solely for review.
+[Earlier owner feedback](https://github.com/selfish/readme.nitai/pull/3#issuecomment-5057951298) supported the working-README concept and Georgia typography, not the rendered design. The current scope and render have no recorded approval. Copy, personal disclosures, social metadata, domain configuration, production deployment, and publication also require explicit owner approval.
+
+Review the rendered draft only locally or through a sign-in-protected preview. This GitHub repository is public: preview protection and `noindex` do not make the source private.
 
 ## Development
 
