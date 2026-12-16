@@ -45,7 +45,7 @@ test("exposes the revised working README draft", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 2 })).toHaveCount(3);
   await expect(page.getByRole("heading", { level: 3 })).toHaveCount(6);
   await expect(page.locator(".principle")).toHaveCount(6);
-  await expect(page.locator(".principle .prose-columns p")).toHaveCount(19);
+  await expect(page.locator(".principle .prose p")).toHaveCount(19);
   await expect(page.locator(".contract-row")).toHaveCount(5);
   await expect(page.locator(".questions li")).toHaveCount(6);
   await expect(
@@ -101,7 +101,7 @@ test("keeps small utility text at AA contrast", async ({ page }) => {
       foreground: parseRgb(style.color),
       backgrounds: [
         parseRgb(root.getPropertyValue("--paper").trim()),
-        parseRgb(root.getPropertyValue("--paper-grid").trim()),
+        parseRgb(root.getPropertyValue("--paper-deep").trim()),
       ],
     };
   });
@@ -212,14 +212,35 @@ for (const viewport of viewports) {
       height: viewport.height,
     });
     await page.goto("/");
-    const screenshotPath = testInfo.outputPath(`readme-${viewport.name}.png`);
-    await page.screenshot({ path: screenshotPath, fullPage: true });
-    await testInfo.attach(`readme-${viewport.name}`, {
-      path: screenshotPath,
-      contentType: "image/png",
-    });
+    for (const [view, target] of [
+      ["opening", null],
+      ["reading", "#life-at-the-centre"],
+      ["working", "#contract"],
+      ["closing", "#questions"],
+    ] as const) {
+      if (target) {
+        await page.locator(target).evaluate((element) => {
+          element.scrollIntoView({ block: "start", behavior: "instant" });
+        });
+      }
+      const name = `readme-${viewport.name}-${view}`;
+      const path = testInfo.outputPath(`${name}.png`);
+      await page.screenshot({ path });
+      await testInfo.attach(name, { path, contentType: "image/png" });
+    }
   });
 }
+
+test("lets mobile readers jump directly to a note", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  const contents = page.getByRole("navigation", { name: "Contents" });
+  await contents.getByRole("link", { name: /follow the question/i }).click();
+  await expect(page).toHaveURL(/#stay-curious$/);
+  await expect(
+    page.getByRole("heading", { name: "Follow the question a little further" }),
+  ).toBeInViewport();
+});
 
 test("keeps question-matrix column headers available on mobile", async ({
   page,
@@ -274,16 +295,12 @@ for (const viewport of [
       "#thinking",
       "#contract",
       "#questions",
-      ...(viewport.name === "narrow"
-        ? []
-        : [
-            "#life-at-the-centre",
-            "#stay-curious",
-            "#care-is-practical",
-            "#understand-the-problem",
-            "#think-for-yourself",
-            "#leave-things-better",
-          ]),
+      "#life-at-the-centre",
+      "#stay-curious",
+      "#care-is-practical",
+      "#understand-the-problem",
+      "#think-for-yourself",
+      "#leave-things-better",
       "https://nit.ai",
       "https://cook.nit.ai",
       "https://github.com/selfish",
@@ -341,7 +358,7 @@ for (const viewport of [
         return {
           backgrounds: [
             parseRgb(root.getPropertyValue("--paper").trim()),
-            parseRgb(root.getPropertyValue("--paper-grid").trim()),
+            parseRgb(root.getPropertyValue("--paper-deep").trim()),
           ],
           effectiveOpacity,
           href: (element as HTMLAnchorElement).href,
